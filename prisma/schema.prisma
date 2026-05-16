@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  AGENT
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  SOLD
+  RESERVED
+}
+
+enum LeadSource {
+  META
+  WEB
+  REFERRAL
+  WALKIN
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  NEGOTIATION
+  CLOSED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(AGENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  conversations Conversation[] @relation("AgentConversations")
+  activities    ActivityLog[]
+  properties    Property[]
+  leads         Lead[]
+
+  @@index([email])
+}
+
+model Property {
+  id          String         @id @default(cuid())
+  title       String
+  description String
+  price       Float
+  address     String
+  city        String
+  bedrooms    Int
+  bathrooms   Int
+  area        Float          // in m2
+  status      PropertyStatus @default(AVAILABLE)
+  photos      String[]
+  userId      String?
+  user        User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leads       Lead[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([status])
+  @@index([city])
+  @@index([userId])
+}
+
+model Lead {
+  id          String      @id @default(cuid())
+  name        String
+  email       String?
+  phone       String
+  source      LeadSource  @default(META)
+  status      LeadStatus  @default(NEW)
+  notes       String?
+  externalId  String?  // Meta lead_id for dedup
+  propertyId  String?
+  property    Property?   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  messages    Conversation[]
+
+  @@index([status])
+  @@index([source])
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model Conversation {
+  id        String      @id @default(cuid())
+  leadId    String
+  lead      Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  agentId   String
+  agent     User        @relation("AgentConversations", fields: [agentId], references: [id])
+  message   String
+  channel   String      @default("INTERNAL")
+  createdAt DateTime    @default(now())
+
+  @@index([leadId])
+  @@index([agentId])
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action      String
+  entityType  String
+  entityId    String
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([entityType])
+}

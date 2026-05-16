@@ -1,0 +1,27 @@
+- generic [ref=e2]:
+  - main [ref=e17]:
+    - generic [ref=e18]:
+      - heading "Crear cuenta" [level=1] [ref=e19]
+      - paragraph [ref=e20]: Regístrate para gestionar leads y propiedades.
+      - generic [ref=e21]:
+        - generic [ref=e22]: Nombre completo
+        - textbox "Nombre completo" [ref=e23]:
+          - /placeholder: Ana García
+      - generic [ref=e24]:
+        - generic [ref=e25]: Email
+        - textbox "Email" [ref=e26]:
+          - /placeholder: ana@inmo2000.com
+      - generic [ref=e27]:
+        - generic [ref=e28]: Contraseña
+        - textbox "Contraseña" [ref=e29]:
+          - /placeholder: Mínimo 6 caracteres
+      - generic [ref=e30]:
+        - generic [ref=e31]: Confirmar contraseña
+        - textbox "Confirmar contraseña" [ref=e32]:
+          - /placeholder: Repite la contraseña
+      - button "Crear cuenta" [ref=e33]
+      - paragraph [ref=e34]:
+        - text: ¿Ya tienes cuenta?
+        - link "Inicia sesión" [ref=e35] [cursor=pointer]:
+          - /url: /auth/login
+  - generic [ref=e16]: Registro — Inmo2000 CRM
